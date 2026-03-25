@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "NODE_ENV=development node --watch src/index.js",
     "start": "NODE_ENV=production node src/index.js",
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test tests/**/*.test.js",
+    "db:migrate": "node -e \"import('./src/db/index.js').then(m => m.runMigrations())\""
   },
   "dependencies": {
     "express": "^4.18.2",
