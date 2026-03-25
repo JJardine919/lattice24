@@ -1,0 +1,21 @@
+{
+  "name": "lattice24-platform",
+  "version": "0.1.0",
+  "description": "Autonomous enterprise licensing platform for VOODOO AI",
+  "private": true,
+  "workspaces": [
+    "coordination-api",
+    "showcase-site"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=coordination-api",
+    "dev:site": "npm run dev --workspace=showcase-site",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:site\"",
+    "setup:agents": "./scripts/setup-agents.sh",
+    "deploy:workspaces": "./scripts/deploy-workspaces.sh",
+    "health:check": "./scripts/health-check.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
