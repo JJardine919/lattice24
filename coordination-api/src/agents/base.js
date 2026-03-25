@@ -1,15 +1,15 @@
 import { spawn } from 'child_process';
 
 /**
- * Invokes an agent in a NemoClaw sandbox via SSH pattern
+ * Invokes an agent using OpenClaw's native agent commands
  *
- * @param {string} sandboxName - Name of the NemoClaw sandbox
+ * @param {string} agentId - OpenClaw agent ID (e.g., 'showcase')
  * @param {string} message - Message to send to the agent
  * @param {string} sessionId - Session ID for correlation
  * @param {number} attempt - Current attempt number (for retry logic)
  * @returns {Promise<{response: string, sessionId: string, timestamp: string, retries: number}>}
  */
-export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) {
+export async function invokeAgent(agentId, message, sessionId, attempt = 1) {
   const MAX_RETRIES = 3;
   const TIMEOUT_MS = 120000; // 2 minutes
   const BACKOFF_BASE = 1000; // 1 second
@@ -17,18 +17,19 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
   return new Promise((resolve, reject) => {
     // Build command args array (spawn, not execAsync - prevents shell injection)
     const args = [
-      sandboxName,
-      'connect',
-      '--openclaw',
       'agent',
+      '--agent',
+      agentId,
       '--message',
       message,
       '--session-id',
-      sessionId
+      sessionId,
+      '--local', // Run locally without delivery
+      '--json'   // JSON output for parsing
     ];
 
     // Spawn the process
-    const child = spawn('nemoclaw', args, {
+    const child = spawn('openclaw', args, {
       stdio: ['ignore', 'pipe', 'pipe'], // stdin ignored, capture stdout/stderr
       shell: false // CRITICAL: No shell = no injection risk
     });
@@ -72,7 +73,7 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
         if (attempt < MAX_RETRIES) {
           const delay = BACKOFF_BASE * Math.pow(2, attempt - 1);
           setTimeout(() => {
-            invokeAgent(sandboxName, message, sessionId, attempt + 1)
+            invokeAgent(agentId, message, sessionId, attempt + 1)
               .then(resolve)
               .catch(reject);
           }, delay);
@@ -102,13 +103,13 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
       }
     });
 
-    // Handle spawn errors (e.g., ENOENT if nemoclaw not found)
+    // Handle spawn errors (e.g., ENOENT if openclaw not found)
     child.on('error', (err) => {
       clearTimeout(timeout);
 
       // ENOENT = command not found - don't retry
       if (err.code === 'ENOENT') {
-        err.message = `nemoclaw command not found: ${err.message}`;
+        err.message = `openclaw command not found: ${err.message}`;
         reject(err);
         return;
       }
@@ -117,7 +118,7 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
       if (attempt < MAX_RETRIES) {
         const delay = BACKOFF_BASE * Math.pow(2, attempt - 1);
         setTimeout(() => {
-          invokeAgent(sandboxName, message, sessionId, attempt + 1)
+          invokeAgent(agentId, message, sessionId, attempt + 1)
             .then(resolve)
             .catch(reject);
         }, delay);
@@ -129,13 +130,13 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
 }
 
 /**
- * Check if a sandbox exists and is running
- * @param {string} sandboxName
+ * Check if an agent exists and is configured in OpenClaw
+ * @param {string} agentId - OpenClaw agent ID
  * @returns {Promise<boolean>}
  */
-export async function isSandboxRunning(sandboxName) {
+export async function isAgentAvailable(agentId) {
   return new Promise((resolve) => {
-    const proc = spawn('openshell', ['sandbox', 'list'], {
+    const proc = spawn('openclaw', ['agents', 'list'], {
       stdio: ['ignore', 'pipe', 'pipe'],
       shell: false
     });
@@ -148,14 +149,15 @@ export async function isSandboxRunning(sandboxName) {
 
     proc.on('close', (code) => {
       if (code === 0) {
-        resolve(stdout.includes(sandboxName));
+        // Check if agent ID appears in the list output
+        resolve(stdout.includes(agentId));
       } else {
         resolve(false); // Fail safe
       }
     });
 
     proc.on('error', (err) => {
-      console.error('Failed to check sandbox status:', err);
+      console.error('Failed to check agent status:', err);
       resolve(false); // Fail safe
     });
   });

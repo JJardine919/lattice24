@@ -1,10 +1,10 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { invokeAgent, isSandboxRunning } from '../../src/agents/base.js';
+import { invokeAgent, isAgentAvailable } from '../../src/agents/base.js';
 
 test('invokeAgent returns expected structure', async () => {
   try {
-    const result = await invokeAgent('test-sandbox', 'hello', 'test-1');
+    const result = await invokeAgent('test-agent', 'hello', 'test-1');
 
     // Verify structure
     assert.ok(result.response, 'Should have response');
@@ -20,7 +20,7 @@ test('invokeAgent returns expected structure', async () => {
   } catch (err) {
     // Skip if infrastructure not ready
     if (err.message.includes('not found') || err.code === 'ENOENT') {
-      assert.ok(true, 'Test skipped - NemoClaw not installed or sandbox not created yet');
+      assert.ok(true, 'Test skipped - OpenClaw not installed or agent not created yet');
       console.log('Test skipped - infrastructure not ready');
     } else {
       throw err;
@@ -28,30 +28,30 @@ test('invokeAgent returns expected structure', async () => {
   }
 });
 
-test('invokeAgent throws error for non-existent sandbox', async () => {
+test('invokeAgent throws error for non-existent agent', async () => {
   try {
-    await invokeAgent('nonexistent-sandbox', 'test message', 'test-session');
+    await invokeAgent('nonexistent-agent', 'test message', 'test-session');
     assert.fail('Should have thrown an error');
   } catch (err) {
-    // Skip if nemoclaw not installed
+    // Skip if openclaw not installed
     if (err.code === 'ENOENT' || err.message.includes('not found')) {
-      assert.ok(true, 'Test skipped - NemoClaw not installed');
-      console.log('Test skipped - NemoClaw not installed');
+      assert.ok(true, 'Test skipped - OpenClaw not installed');
+      console.log('Test skipped - OpenClaw not installed');
     } else {
-      // If nemoclaw IS installed, verify it errors on non-existent sandbox
-      assert.match(err.message, /sandbox.*not found/i, 'Should error on non-existent sandbox');
+      // If openclaw IS installed, verify it errors on non-existent agent
+      assert.match(err.message, /agent.*not found/i, 'Should error on non-existent agent');
     }
   }
 });
 
-test('isSandboxRunning checks sandbox existence', async () => {
+test('isAgentAvailable checks agent existence', async () => {
   try {
-    const exists = await isSandboxRunning('nonexistent-sandbox');
+    const exists = await isAgentAvailable('nonexistent-agent');
     assert.strictEqual(typeof exists, 'boolean', 'Should return boolean');
   } catch (err) {
     if (err.code === 'ENOENT' || err.message.includes('not found')) {
-      assert.ok(true, 'Test skipped - openshell not installed');
-      console.log('Test skipped - openshell not installed');
+      assert.ok(true, 'Test skipped - openclaw not installed');
+      console.log('Test skipped - openclaw not installed');
     } else {
       throw err;
     }
