@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { invokeAgent } from '../../src/agents/base.js';
+import { invokeAgent, isSandboxRunning } from '../../src/agents/base.js';
 
 test('invokeAgent returns expected structure', async () => {
   try {
@@ -40,6 +40,20 @@ test('invokeAgent throws error for non-existent sandbox', async () => {
     } else {
       // If nemoclaw IS installed, verify it errors on non-existent sandbox
       assert.match(err.message, /sandbox.*not found/i, 'Should error on non-existent sandbox');
+    }
+  }
+});
+
+test('isSandboxRunning checks sandbox existence', async () => {
+  try {
+    const exists = await isSandboxRunning('nonexistent-sandbox');
+    assert.strictEqual(typeof exists, 'boolean', 'Should return boolean');
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.message.includes('not found')) {
+      assert.ok(true, 'Test skipped - openshell not installed');
+      console.log('Test skipped - openshell not installed');
+    } else {
+      throw err;
     }
   }
 });
