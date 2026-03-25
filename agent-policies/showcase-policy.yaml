@@ -1,0 +1,102 @@
+# Showcase Agent Network Policy
+# Based on ~/Projects/nemoclaw/nemoclaw-blueprint/policies/openclaw-sandbox.yaml
+
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /app
+    - /etc
+    - /var/log
+    - /sandbox/.openclaw
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+    - /sandbox/.openclaw-data
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  # Anthropic API for agent inference
+  claude_api:
+    name: claude_api
+    endpoints:
+      - host: api.anthropic.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        tls: terminate
+        rules:
+          - allow: { method: "*", path: "/**" }
+    binaries:
+      - { path: /usr/local/bin/openclaw }
+
+  # Zenodo DOI access for latest VOODOO results
+  zenodo:
+    name: zenodo
+    endpoints:
+      - host: zenodo.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        tls: terminate
+        rules:
+          - allow: { method: GET, path: "/api/**" }
+          - allow: { method: GET, path: "/record/**" }
+      - host: sandbox.zenodo.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        tls: terminate
+        rules:
+          - allow: { method: GET, path: "/**" }
+    binaries:
+      - { path: /usr/local/bin/node }
+      - { path: /usr/bin/curl }
+
+  # PostgreSQL for demo metrics tracking
+  postgres:
+    name: postgres
+    endpoints:
+      - host: host.docker.internal
+        port: 5432
+        protocol: tcp
+        enforcement: enforce
+    binaries:
+      - { path: /usr/local/bin/node }
+
+  # Redis for agent task queue
+  redis:
+    name: redis
+    endpoints:
+      - host: host.docker.internal
+        port: 6379
+        protocol: tcp
+        enforcement: enforce
+    binaries:
+      - { path: /usr/local/bin/node }
+
+  # Coordination API (for reporting metrics)
+  coordination_api:
+    name: coordination_api
+    endpoints:
+      - host: host.docker.internal
+        port: 3001
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: POST, path: "/api/analytics/**" }
+          - allow: { method: GET, path: "/api/demos/**" }
+    binaries:
+      - { path: /usr/local/bin/node }
