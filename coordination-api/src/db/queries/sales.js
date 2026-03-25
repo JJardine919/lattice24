@@ -102,10 +102,10 @@ export async function getDeal(id) {
 export async function updateDealStatus(id, status, approved_by = null) {
   const result = await query(`
     UPDATE deals
-    SET status = $1,
-        approved_by = $2,
-        approved_at = CASE WHEN $1 = 'approved' THEN CURRENT_TIMESTAMP ELSE approved_at END,
-        closed_at = CASE WHEN $1 IN ('closed_won', 'closed_lost') THEN CURRENT_TIMESTAMP ELSE closed_at END,
+    SET status = $1::VARCHAR,
+        approved_by = $2::VARCHAR,
+        approved_at = CASE WHEN $2::VARCHAR IS NOT NULL THEN CURRENT_TIMESTAMP ELSE approved_at END,
+        closed_at = CASE WHEN $1::VARCHAR IN ('closed_won', 'closed_lost') THEN CURRENT_TIMESTAMP ELSE closed_at END,
         updated_at = CURRENT_TIMESTAMP
     WHERE id = $3
     RETURNING *
@@ -159,4 +159,18 @@ export async function getConversation(session_id) {
   `, [session_id]);
 
   return result.rows[0] || null;
+}
+
+/**
+ * Get all deals pending approval
+ * Returns deals with status = 'pending_approval' ordered by approval_requested_at DESC
+ */
+export async function getPendingApprovalDeals() {
+  const result = await query(`
+    SELECT * FROM deals
+    WHERE status = 'pending_approval'
+    ORDER BY approval_requested_at DESC
+  `);
+
+  return result.rows;
 }
