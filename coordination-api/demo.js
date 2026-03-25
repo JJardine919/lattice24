@@ -60,9 +60,47 @@ async function demo() {
   );
   console.log(`   Sales: "${salesResponse.response}"`);
 
-  // Test 4: Agent configuration
+  // Test 4: Sales Agent workflow
   console.log('\n' + '='.repeat(60));
-  console.log('\n⚙️  Test 4: Agent Configuration\n');
+  console.log('\n💰 Test 4: Sales Agent Workflow\n');
+
+  console.log('1. Enterprise prospect asks about pricing...');
+  const salesInquiry = await mockInvokeAgent(
+    'sales',
+    'We\'re an oil & gas company with 500 employees. How much would SUSTAI + VOODOO AI cost?',
+    'demo-session-003'
+  );
+  console.log(`   Sales: "${salesInquiry.response.substring(0, 150)}..."`);
+
+  console.log('\n2. Prospect asks for ROI details...');
+  const roiQuestion = await mockInvokeAgent(
+    'sales',
+    'Can you break down the ROI calculation for our specific situation?',
+    'demo-session-003'
+  );
+  console.log(`   Sales: "${roiQuestion.response.substring(0, 150)}..."`);
+
+  console.log('\n3. Prospect ready to move forward (small deal)...');
+  const smallDeal = await mockInvokeAgent(
+    'sales',
+    'This looks great. We want to move forward with the $24K/year option.',
+    'demo-session-003'
+  );
+  console.log(`   Sales: "${smallDeal.response.substring(0, 150)}..."`);
+  console.log('   → Deal auto-closed (under $50K threshold)');
+
+  console.log('\n4. Large enterprise inquiry (requires approval)...');
+  const largeDeal = await mockInvokeAgent(
+    'sales',
+    'We\'re a 2,000 employee pharmaceutical company interested in enterprise deployment.',
+    'demo-session-004'
+  );
+  console.log(`   Sales: "${largeDeal.response.substring(0, 150)}..."`);
+  console.log('   → Deal flagged for Jim\'s approval (over $50K threshold)');
+
+  // Test 5: Agent configuration
+  console.log('\n' + '='.repeat(60));
+  console.log('\n⚙️  Test 5: Agent Configuration\n');
   Object.entries(AGENTS).forEach(([key, agent]) => {
     console.log(`${key}:`);
     console.log(`  Name: ${agent.name}`);
