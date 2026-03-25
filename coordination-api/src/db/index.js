@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { logger } from '../index.js';
+import { logger } from '../logger.js';
 
 const { Pool } = pg;
 

@@ -1,33 +1,17 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import winston from 'winston';
-
-dotenv.config();
+import { logger } from './logger.js';
+import routes from './routes/index.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Logger
-export const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL || 'info',
-  format: winston.format.combine(
-    winston.format.timestamp(),
-    winston.format.json()
-  ),
-  transports: [
-    new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple()
-      )
-    })
-  ]
-});
-
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// API routes
+app.use('/api', routes);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -43,6 +27,16 @@ app.get('/', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  logger.info(`Coordination API listening on port ${PORT}`);
-});
+// Export app for testing
+export default app;
+
+// Start server only if run directly (not imported)
+// When run with "node src/index.js", the PORT server starts
+// When imported in tests, the app is just exported without listening
+if (!process.env.NODE_ENV?.includes('test')) {
+  if (import.meta.url === `file://${process.argv[1]}`) {
+    app.listen(PORT, () => {
+      logger.info(`Coordination API listening on port ${PORT}`);
+    });
+  }
+}
