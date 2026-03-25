@@ -5,6 +5,7 @@ import app from '../../src/index.js';
 import { query } from '../../src/db/index.js';
 
 let createdProposalId;
+let createdDealId;
 
 test('POST /api/sales/chat returns agent response', async () => {
   const response = await request(app)
@@ -90,6 +91,29 @@ test('POST /api/sales/deal creates deal', async () => {
 
   assert.ok(response.body.id);
   assert.strictEqual(response.body.status, 'in_progress');
+  createdDealId = response.body.id;
 
   console.log('✓ POST /api/sales/deal works');
+});
+
+test('GET /api/sales/deal/:id returns deal', async () => {
+  const response = await request(app)
+    .get(`/api/sales/deal/${createdDealId}`)
+    .expect(200);
+
+  assert.ok(response.body.id);
+  assert.ok(response.body.company_name);
+
+  console.log('✓ GET /api/sales/deal/:id works');
+});
+
+test('GET /api/sales/conversation/:sessionId returns conversation', async () => {
+  const response = await request(app)
+    .get('/api/sales/conversation/test-sales-001')
+    .expect(200);
+
+  assert.ok(response.body.session_id);
+  assert.ok(response.body.messages);
+
+  console.log('✓ GET /api/sales/conversation/:sessionId works');
 });

@@ -27,7 +27,30 @@ Oil & Gas, Pharma, Medical, Finance, Quantum Computing
 
 How can I help you explore our platform?`,
 
-  sales: `Hello! I'm the Sales agent. I can help with pricing, licensing, and procurement for Lattice24 solutions.`,
+  sales: `Hello! I'm the Sales agent for Lattice24.
+
+I help organizations adopt SUSTAI sustainability compliance platform enhanced with VOODOO AI technology.
+
+**What I can help with:**
+- ROI analysis for your specific situation
+- Custom proposals with concrete numbers
+- Pricing (I close deals up to $50K immediately)
+- Demo scheduling at dashboard.sustai.io
+
+**The offer:**
+Year 1 free VOODOO AI compute (88% carbon reduction capability) with SUSTAI purchase. Prove ROI before you pay.
+
+**Example ROI (Oil & Gas, 250 employees):**
+- Labor savings: $120K/year (compliance time reduction)
+- Carbon reduction value: $450K/year (15% reduction × $50/ton)
+- Total Year 1 value: $570K
+- Year 1 cost: $0 (free)
+- Year 2 cost: $24K
+- Ongoing ROI: 23.75x
+
+**How much for your organization?**
+
+Share your industry, size, and current compliance burden - I'll calculate your specific ROI.`,
 
   support: `Hi! I'm the Support agent. I'm here to help with technical issues, documentation, and troubleshooting.`,
 
