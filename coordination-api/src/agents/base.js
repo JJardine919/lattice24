@@ -1,4 +1,8 @@
 import { spawn } from 'child_process';
+import { exec } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execAsync = promisify(exec);
 
 /**
  * Invokes an agent in a NemoClaw sandbox via SSH pattern
@@ -126,4 +130,19 @@ export async function invokeAgent(sandboxName, message, sessionId, attempt = 1) 
       }
     });
   });
+}
+
+/**
+ * Check if a sandbox exists and is running
+ * @param {string} sandboxName
+ * @returns {Promise<boolean>}
+ */
+export async function isSandboxRunning(sandboxName) {
+  try {
+    const { stdout } = await execAsync('openshell sandbox list');
+    return stdout.includes(sandboxName);
+  } catch (error) {
+    console.error('Failed to check sandbox status:', error);
+    return false;
+  }
 }

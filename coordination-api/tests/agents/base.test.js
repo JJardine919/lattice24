@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { invokeAgent } from '../../src/agents/invoker.js';
+import { invokeAgent } from '../../src/agents/base.js';
 
 test('invokeAgent returns expected structure', async () => {
   try {
@@ -24,6 +24,22 @@ test('invokeAgent returns expected structure', async () => {
       console.log('Test skipped - infrastructure not ready');
     } else {
       throw err;
+    }
+  }
+});
+
+test('invokeAgent throws error for non-existent sandbox', async () => {
+  try {
+    await invokeAgent('nonexistent-sandbox', 'test message', 'test-session');
+    assert.fail('Should have thrown an error');
+  } catch (err) {
+    // Skip if nemoclaw not installed
+    if (err.code === 'ENOENT' || err.message.includes('not found')) {
+      assert.ok(true, 'Test skipped - NemoClaw not installed');
+      console.log('Test skipped - NemoClaw not installed');
+    } else {
+      // If nemoclaw IS installed, verify it errors on non-existent sandbox
+      assert.match(err.message, /sandbox.*not found/i, 'Should error on non-existent sandbox');
     }
   }
 });
