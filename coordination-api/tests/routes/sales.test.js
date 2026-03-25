@@ -338,3 +338,67 @@ test('Full approval workflow: create > escalate > approve > close', async () => 
 
   console.log('✓ Full approval workflow: create > escalate > approve > close');
 });
+
+test('$49,999 deal auto-closes (one cent below threshold)', async () => {
+  // Create a proposal first
+  const inquiryResult = await query(`
+    INSERT INTO inquiries (session_id, company_name, contact_email, industry)
+    VALUES ('test-session-' || random()::text, 'Boundary Test Corp', 'test@boundary.com', 'finance')
+    RETURNING id
+  `);
+  const inquiry_id = inquiryResult.rows[0].id;
+
+  const proposalResult = await query(`
+    INSERT INTO proposals (inquiry_id, company_name, contact_email, industry, proposal_text, roi_projection, pricing, status)
+    VALUES ($1, 'Boundary Test Corp', 'test@boundary.com', 'finance', 'Test proposal', '{}', '{}', 'accepted')
+    RETURNING id
+  `, [inquiry_id]);
+  const proposal_id = proposalResult.rows[0].id;
+
+  const response = await request(app)
+    .post('/api/sales/deal/close')
+    .send({
+      proposal_id: proposal_id,
+      company_name: 'Boundary Test Corp',
+      contact_email: 'test@boundary.com',
+      deal_value: 49999.99
+    })
+    .expect(200);
+
+  assert.strictEqual(response.body.status, 'closed_won');
+  assert.strictEqual(response.body.requires_approval, false);
+
+  console.log('✓ $49,999 deal auto-closes correctly');
+});
+
+test('$50,001 deal escalates (one cent above threshold)', async () => {
+  // Create a proposal first
+  const inquiryResult = await query(`
+    INSERT INTO inquiries (session_id, company_name, contact_email, industry)
+    VALUES ('test-session-' || random()::text, 'Escalation Test Corp', 'test@escalate.com', 'oil_gas')
+    RETURNING id
+  `);
+  const inquiry_id = inquiryResult.rows[0].id;
+
+  const proposalResult = await query(`
+    INSERT INTO proposals (inquiry_id, company_name, contact_email, industry, proposal_text, roi_projection, pricing, status)
+    VALUES ($1, 'Escalation Test Corp', 'test@escalate.com', 'oil_gas', 'Test proposal', '{}', '{}', 'accepted')
+    RETURNING id
+  `, [inquiry_id]);
+  const proposal_id = proposalResult.rows[0].id;
+
+  const response = await request(app)
+    .post('/api/sales/deal/close')
+    .send({
+      proposal_id: proposal_id,
+      company_name: 'Escalation Test Corp',
+      contact_email: 'test@escalate.com',
+      deal_value: 50000.01
+    })
+    .expect(200);
+
+  assert.strictEqual(response.body.status, 'pending_approval');
+  assert.strictEqual(response.body.requires_approval, true);
+
+  console.log('✓ $50,001 deal escalates correctly');
+});

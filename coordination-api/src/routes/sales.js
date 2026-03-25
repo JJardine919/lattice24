@@ -98,6 +98,19 @@ router.get('/proposal/:id', async (req, res) => {
 router.post('/deal', async (req, res) => {
   try {
     const dealData = req.body;
+
+    // Validate threshold requirements if deal_value is provided
+    if (dealData.deal_value !== undefined) {
+      const requiresApprovalByValue = parseFloat(dealData.deal_value) > APPROVAL_THRESHOLD;
+
+      // Ensure requires_approval flag matches deal value
+      if (dealData.requires_approval !== requiresApprovalByValue) {
+        return res.status(400).json({
+          error: 'requires_approval flag must match deal value threshold'
+        });
+      }
+    }
+
     const deal = await createDeal(dealData);
     res.json(deal);
   } catch (error) {
