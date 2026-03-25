@@ -26,8 +26,8 @@ export async function createProposal(data) {
     contact_email,
     industry,
     proposal_text,
-    JSON.stringify(roi_projection),
-    JSON.stringify(pricing)
+    roi_projection,
+    pricing
   ]);
 
   return result.rows[0];
@@ -38,7 +38,7 @@ export async function createProposal(data) {
  */
 export async function getProposal(id) {
   const result = await query('SELECT * FROM proposals WHERE id = $1', [id]);
-  return result.rows[0];
+  return result.rows[0] || null;
 }
 
 /**
@@ -93,7 +93,7 @@ export async function createDeal(data) {
  */
 export async function getDeal(id) {
   const result = await query('SELECT * FROM deals WHERE id = $1', [id]);
-  return result.rows[0];
+  return result.rows[0] || null;
 }
 
 /**
@@ -118,19 +118,11 @@ export async function updateDealStatus(id, status, approved_by = null) {
  * Get or create conversation for session
  */
 export async function getOrCreateConversation(session_id, agent_name) {
-  // Try to get existing conversation
-  let result = await query(`
-    SELECT * FROM conversations WHERE session_id = $1
-  `, [session_id]);
-
-  if (result.rows.length > 0) {
-    return result.rows[0];
-  }
-
-  // Create new conversation
-  result = await query(`
+  const result = await query(`
     INSERT INTO conversations (session_id, agent_name, messages)
-    VALUES ($1, $2, '[]')
+    VALUES ($1, $2, '[]'::jsonb)
+    ON CONFLICT (session_id) DO UPDATE
+    SET session_id = EXCLUDED.session_id
     RETURNING *
   `, [session_id, agent_name]);
 
@@ -143,13 +135,19 @@ export async function getOrCreateConversation(session_id, agent_name) {
 export async function appendMessage(session_id, role, content) {
   const result = await query(`
     UPDATE conversations
-    SET messages = messages || $1::jsonb,
-        last_message_at = CURRENT_TIMESTAMP
-    WHERE session_id = $2
+    SET messages = messages || jsonb_build_array(
+      jsonb_build_object(
+        'role', $1::text,
+        'content', $2::text,
+        'timestamp', $3::text
+      )
+    ),
+    last_message_at = CURRENT_TIMESTAMP
+    WHERE session_id = $4::text
     RETURNING *
-  `, [JSON.stringify([{ role, content, timestamp: new Date().toISOString() }]), session_id]);
+  `, [role, content, new Date().toISOString(), session_id]);
 
-  return result.rows[0];
+  return result.rows[0] || null;
 }
 
 /**
@@ -160,5 +158,5 @@ export async function getConversation(session_id) {
     SELECT * FROM conversations WHERE session_id = $1
   `, [session_id]);
 
-  return result.rows[0];
+  return result.rows[0] || null;
 }
