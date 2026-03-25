@@ -182,9 +182,8 @@ test('getOrCreateConversation creates new conversation', async () => {
 
   assert.strictEqual(conv.session_id, sessionId);
   assert.strictEqual(conv.agent_name, 'sales');
-  // Messages comes back as an object from PostgreSQL, not a string
-  const messages = Array.isArray(conv.messages) ? conv.messages : JSON.parse(conv.messages);
-  assert.ok(Array.isArray(messages));
+  // PostgreSQL JSONB returns as JavaScript object directly
+  assert.ok(Array.isArray(conv.messages));
 
   console.log('✓ getOrCreateConversation works');
 });
@@ -196,11 +195,10 @@ test('appendMessage adds message to conversation', async () => {
   await getOrCreateConversation(sessionId, 'sales');
   const result = await appendMessage(sessionId, 'user', 'How much does it cost?');
 
-  // Messages comes back as an object from PostgreSQL, not a string
-  const messages = Array.isArray(result.messages) ? result.messages : JSON.parse(result.messages);
-  assert.strictEqual(messages.length, 1);
-  assert.strictEqual(messages[0].role, 'user');
-  assert.strictEqual(messages[0].content, 'How much does it cost?');
+  // PostgreSQL JSONB returns as JavaScript object directly
+  assert.strictEqual(result.messages.length, 1);
+  assert.strictEqual(result.messages[0].role, 'user');
+  assert.strictEqual(result.messages[0].content, 'How much does it cost?');
 
   console.log('✓ appendMessage works');
 });

@@ -102,14 +102,14 @@ export async function getDeal(id) {
 export async function updateDealStatus(id, status, approved_by = null) {
   const result = await query(`
     UPDATE deals
-    SET status = $1::VARCHAR,
-        approved_by = $2::VARCHAR,
-        approved_at = CASE WHEN $2::VARCHAR IS NOT NULL THEN CURRENT_TIMESTAMP ELSE approved_at END,
-        closed_at = CASE WHEN $1::VARCHAR IN ('closed_won', 'closed_lost') THEN CURRENT_TIMESTAMP ELSE closed_at END,
+    SET status = $1::text,
+        approved_by = $2::text,
+        approved_at = CASE WHEN $2::text IS NOT NULL THEN CURRENT_TIMESTAMP ELSE approved_at END,
+        closed_at = CASE WHEN $4::text IN ('closed_won', 'closed_lost') THEN CURRENT_TIMESTAMP ELSE closed_at END,
         updated_at = CURRENT_TIMESTAMP
     WHERE id = $3
     RETURNING *
-  `, [status, approved_by, id]);
+  `, [status, approved_by, id, status]);
 
   return result.rows[0];
 }
