@@ -1,0 +1,37 @@
+[Unit]
+Description=Lattice24 Coordination API
+Documentation=https://github.com/jjardine919/lattice24
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=lattice24
+Group=lattice24
+WorkingDirectory=/opt/lattice24/coordination-api
+EnvironmentFile=/opt/lattice24/.env
+
+ExecStartPre=/usr/bin/npm install --omit=dev
+ExecStartPre=/usr/bin/node -e "import('./src/db/index.js').then(m => m.runMigrations())"
+ExecStart=/usr/bin/node src/index.js
+
+Restart=always
+RestartSec=10
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/lattice24/coordination-api
+
+# Resource limits
+LimitNOFILE=65536
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=lattice24-api
+
+[Install]
+WantedBy=multi-user.target
