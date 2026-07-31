@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { pathToFileURL } from 'url';
 import { logger } from './logger.js';
 import routes from './routes/index.js';
 
@@ -34,7 +35,7 @@ export default app;
 // When run with "node src/index.js", the PORT server starts
 // When imported in tests, the app is just exported without listening
 if (!process.env.NODE_ENV?.includes('test')) {
-  if (import.meta.url === `file://${process.argv[1]}`) {
+  if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     app.listen(PORT, () => {
       logger.info(`Coordination API listening on port ${PORT}`);
     });
