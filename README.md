@@ -52,3 +52,7 @@ Each agent runs in isolated NemoClaw sandbox:
 - **Analytics** (port 18794): Tracks platform metrics
 
 Coordination API routes requests via SSH to appropriate agent.
+
+## License
+
+GNU Affero General Public License v3.0 only (AGPL-3.0-only). See [LICENSE](LICENSE).

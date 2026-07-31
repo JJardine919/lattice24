@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Autonomous enterprise licensing platform for VOODOO AI",
   "private": true,
+  "license": "AGPL-3.0-only",
   "workspaces": [
     "coordination-api",
     "showcase-site"
